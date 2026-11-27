@@ -90,7 +90,7 @@ play		ld hl, 0			; 10	frames left
 		jr z, .get_token		; 12/7
 		jr nc, .literal			; 12/7
 
-.match		ifdef NANCY7R
+.match		ifdef NANCY_ENABLE_REP0
 		add a				; 4	cf: 1 = distance follows, 0 = rep0
 		jr z, .get_type			; 12/7	accumulator ran dry: next flag byte holds it
 .type		jr nc, .rep			; 12/7
@@ -105,7 +105,7 @@ play		ld hl, 0			; 10	frames left
 		ld (hl), a			; 7
 		jp .from_rb			; 10
 
-		ifdef NANCY7R
+		ifdef NANCY_ENABLE_REP0
 .rep		exa				; 4
 		ld a, (de): inc de		; 13	copy match_len
 		ld (hl), a			; 7

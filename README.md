@@ -39,6 +39,7 @@ buffers live (default `$4000`, 14 × 256 bytes plus 28 bytes of vars):
 ```
 define NANCY_RBUFS_ADDR $6000   ; optional
 define NANCY_ENABLE_LOOP        ; optional: restart instead of stopping
+define NANCY_ENABLE_REP0        ; optional: selects the `rep0` variant (must match the packer used)
 include "nancy7.asm"
 ```
 
@@ -52,8 +53,6 @@ call nancy.init
 call nancy.play                 ; ZF set when the track has ended
 ```
 
-`NANCY7R` selects the `rep0` variant (must match the packer used).
-
 ## Example
 
 `z80/test_nancy7.asm` assembles a minimal 128K snapshot that loops
@@ -62,9 +61,9 @@ call nancy.play                 ; ZF set when the track has ended
 ## Layout
 
 ```
-src/nancy7.cpp    packer (plain matches)
-src/nancy7r.cpp   packer (rep0 matches)
-z80/nancy7.asm    Z80 player
+src/nancy7.cpp       packer (plain matches)
+src/nancy7r.cpp      packer (rep0 matches)
+z80/nancy7.asm       Z80 player
 z80/test_nancy7.asm  test harness / snapshot builder
-z80/music.psg     sample track
+z80/music.psg        sample track
 ```

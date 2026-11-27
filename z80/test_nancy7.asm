@@ -22,7 +22,7 @@ pause		dec bc: ld a, b: or c: jr nz, pause
 
 		include "nancy7.asm"
 
-		ifndef NANCY7R
+		ifndef NANCY_ENABLE_REP0
 music		incbin "music.nancy7"
 		savesna "test_nancy7.sna", start
 		else

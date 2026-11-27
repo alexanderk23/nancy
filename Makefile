@@ -17,8 +17,11 @@ all: $(BIN)
 %.nancy7r: %.psg nancy7r
 	./nancy7r $< $@
 
-test_%.sna: z80/test_nancy7.asm z80/nancy7.asm z80/music.%
-	$(SJASMPLUS) $< -DNANCY7R
+test_nancy7.sna: z80/test_nancy7.asm z80/nancy7.asm z80/music.nancy7
+	$(SJASMPLUS) $<
+
+test_nancy7r.sna: z80/test_nancy7.asm z80/nancy7.asm z80/music.nancy7r
+	$(SJASMPLUS) $< -DNANCY_ENABLE_REP0
 
 clean:
 	rm -f $(BIN) z80/music.nancy7*
