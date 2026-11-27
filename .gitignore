@@ -1,0 +1,13 @@
+.env
+.DS_Store
+.trash
+build
+*.sna
+*.bas
+*.tap
+*.trd
+*.scl
+*.zip
+*.\$*
+nancy7
+nancy7r

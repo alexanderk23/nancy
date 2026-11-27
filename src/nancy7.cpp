@@ -26,7 +26,7 @@ constexpr int MAX_DISTANCE = 256;
 
 // Cost model for optimal compression:
 constexpr int LITERAL_COST = 9; // Literal: 9 bits (1 flag bit + 8 data bits)
-constexpr int MATCH_COST = 17; // Match: 17 bits (1 flag bit + 16 data bits: length-1, 256-distance)
+constexpr int MATCH_COST = 17; // Match: 17 bits (1 flag bit + 16 data bits: length, 256-distance)
 
 // -----------------------------------------------------------------------------
 // PSG Reader
@@ -257,7 +257,7 @@ class StreamInterleaver {
                 if (token.is_match) {
                     acc |= 1; // encode match in flags as 1
                     ctrs[n] = token.match_len - 1;
-                    chunk.push_back(static_cast<uint8_t>(token.match_len - 1));
+                    chunk.push_back(static_cast<uint8_t>(token.match_len));
                     chunk.push_back(static_cast<uint8_t>(256 - token.match_dist));
                 } else {
                     chunk.push_back(token.literal);

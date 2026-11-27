@@ -22,8 +22,12 @@ pause		dec bc: ld a, b: or c: jr nz, pause
 
 		include "nancy7.asm"
 
+		ifndef NANCY7R
 music		incbin "music.nancy7"
-		display "track size: ", /d, $-music, "b"
+		savesna "test_nancy7.sna", start
+		else
+music		incbin "music.nancy7r"
+		savesna "test_nancy7r.sna", start
+		endif
 
-		display "end: ", $
-		savesna "test.sna", start
+		display "track size: ", /d, $-music, "b"
