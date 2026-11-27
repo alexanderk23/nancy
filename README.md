@@ -65,7 +65,7 @@ src/nancy7.cpp       packer (plain matches)
 src/nancy7r.cpp      packer (rep0 matches)
 z80/nancy7.asm       Z80 player
 z80/test_nancy7.asm  test harness / snapshot builder
-z80/music.psg        sample track
+z80/music.psg        sample track (insert coin to your witcher by n1k-o 27.11.2026)
 ```
 
 ## Some numbers
@@ -95,6 +95,7 @@ and is slower than the other players.
 | 18 nq - break space final (2016).pt3 | 12487 | 157905 | 44989 | 20897 | 20629 | 20526 | **20445** |
 | 19 nq - deadline funk (2017).pt3 | 11509 | 72091 | 21769 | **15066** | 18549 | 18544 | 18654 |
 | 20 nq - multiLove (2017).pt3 | 14302 | 78727 | 37502 | 26314 | 21210 | **21200** | 21365 |
+| 21 nq - insert coin to your witcher.pt3 | 4704 | 25543 | 14307 | 9049 | 4344 | 4331 | **4224** |
 | 22 fatalsnipe - Fight 4 the lite (2017).pt3 | 5751 | 74979 | 12637 | 7212 | 5732 | 5709 | **5467** |
 | 24 nq - lmao (2018).pt3 | 8676 | 88893 | 28749 | 20556 | **19588** | 19621 | 19705 |
 | 26 djnzx48 - Bean Brothers in-game (2018).pt3 | 14537 | 121059 | 43373 | 30675 | 24482 | 24461 | **24044** |
