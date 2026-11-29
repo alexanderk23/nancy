@@ -141,7 +141,7 @@ PLAYER_SIZE	= $ - play
 
 		display NANCY_RBUFS_ADDR, "..", NANCY_RBUFS_ADDR + RBUFS_SIZE - 1, ": ring buffers (", /d, RBUFS_SIZE, "b)"
 		display VARS, "..", VARS + VARS_SIZE - 1, ": vars (", /d, VARS_SIZE, "b)"
-		display init, "..", $-1, ": player (", /d, PLAYER_SIZE, "b)"
+		display play, "..", $-1, ": player (", /d, PLAYER_SIZE, "b)"
 		display "total: ", /d, TOTAL_SIZE + PLAYER_SIZE, "b"
 
 		endmodule
