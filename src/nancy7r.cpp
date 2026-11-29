@@ -70,7 +70,7 @@ class PSGReader {
             } else if (value == 0xFF) {
                 if (!empty) {
                     result.push_back(regs);
-                    regs[13] = 0xff;
+                    regs[13] = 0x00;
                 }
             } else if (value == 0xFE) {
                 if (pos >= data_.size())
