@@ -53,9 +53,7 @@ play		ld hl, 0			; 10	frames left
 		dec hl				; 6
 		ld (.frames), hl		; 16
 
-		exx				; 4
-		ld hl, $bfff			; 10
-		ld c, $fd			; 7
+		ld bc, $c0fd			; 10
 		ld e, $00			; 7
 		exx				; 4
 
@@ -75,18 +73,18 @@ play		ld hl, 0			; 10	frames left
 
 ; -----------------------------------------------------------------------------
 
-.get_token	ld a, (de): inc de              ; 13    get new token from stream
+.get_token	ld a, (de): inc de              ; 13	get new token from stream
 		rla				; 4	cf <- type, sentinel 1 -> bit 0
 		jr c, .match			; 12/7
 
 .literal	exa				; 4
-		ld a, (de): inc de              ; 13    get literal from stream
+		ld a, (de): inc de              ; 13	get literal from stream
 		dec l				; 4
 		jp .next			; 10
 
 .z_length	ld (hl), $01			; 10	reset match_len
-		exa				; 4     get current token
-		add a				; 4     get next flag
+		exa				; 4	get current token
+		add a				; 4	get next flag
 		jr z, .get_token		; 12/7
 		jr nc, .literal			; 12/7
 
@@ -97,11 +95,11 @@ play		ld hl, 0			; 10	frames left
 		endif
 
 		exa				; 4	a = data byte, a' = accumulator
-		ld a, (de): inc de		; 13    copy match_len
+		ld a, (de): inc de		; 13	copy match_len
 		ld (hl), a			; 7
 		dec l				; 4
 
-		ld a, (de): inc de		; 13    copy match_pos
+		ld a, (de): inc de		; 13	copy match_pos
 		ld (hl), a			; 7
 		jp .from_rb			; 10
 
@@ -117,26 +115,25 @@ play		ld hl, 0			; 10	frames left
 		endif
 
 .out		exx				; 4	AY ports in
-		ld b, l: out (c), e		; 4+12	select register e'
-		ld b, h: out (c), a		; 4+12	write a to the data port
+		out (c), e: dec b		; 16	select register
+		out (c), a: inc b		; 16	write to register
 		inc e				; 4	next register
 		exx				; 4	unpacker state back in
-
 		inc b				; 4	next stream's ring page
 
-.do_unpack	dec (hl)			; 7     get match_len
-		jr z, .z_length			; 12/7  not in match
+.do_unpack	dec (hl)			; 7	get match_len
+		jr z, .z_length			; 12/7	not in match
 
-.get_mpos	dec l				; 4     hl => match_pos
-		ld a, (hl)			; 7     get match_pos
+.get_mpos	dec l				; 4	hl => match_pos
+		ld a, (hl)			; 7	get match_pos
 
 .from_rb	add c				; 4
 		ld c, a 			; 4
-		ld a, (bc)			; 7     get byte from match
-
-		ld c, $00			; 7     restore rbptr
+		ld a, (bc)			; 7	get byte from match
+		ld c, $00			; 7	restore rbptr
 .rbptr		equ $-1
-.next		ld (bc), a			; 7     store byte
+
+.next		ld (bc), a			; 7	store byte
 		dec l				; 4
 		jp p, .out			; 10	$ff after the last stream
 
@@ -148,9 +145,8 @@ play		ld hl, 0			; 10	frames left
 		or a				; 4
 		ret m				; 11/5	bit 7 set: skip envelope write
 		exx				; 4
-		ld b, l: out (c), e		; 16	select register
-		ld b, h: out (c), a		; 16	write to register
-		exx				; 4
+		out (c), e: dec b		; 16	select register
+		out (c), a			; 12	write to register
 		ret				; 10
 
 PLAYER_SIZE	= $ - init
