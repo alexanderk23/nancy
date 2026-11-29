@@ -25,8 +25,7 @@ make clean
 ./nancy7r music.psg out.nancy7r  # explicit output name
 ```
 
-The output format is: 2-byte little-endian frame count, followed by interleaved
-token bytes. Each stream has one flag bit per token in a shared flag byte
+Each stream has one flag bit per token in a shared flag byte
 (1 = match, 0 = literal); a match is followed by its length and `256 - distance`,
 a literal by its byte. `nancy7r` adds a second flag bit per match: 1 = distance
 follows, 0 = reuse the previous distance.
@@ -50,7 +49,7 @@ ld hl, packed_data
 call nancy.init
 
 ; once per frame (e.g. from your interrupt / main loop):
-call nancy.play                 ; ZF set when the track has ended
+call nancy.play
 ```
 
 ## Example

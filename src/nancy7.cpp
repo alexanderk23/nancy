@@ -68,7 +68,7 @@ class PSGReader {
             } else if (value == 0xFF) {
                 if (!empty) {
                     result.push_back(regs);
-                    regs[13] = 0xff;
+                    regs[13] = 0x00;
                 }
             } else if (value == 0xFE) {
                 if (pos >= data_.size())
@@ -76,13 +76,14 @@ class PSGReader {
                 uint8_t delay = 4 * data_[pos++];
                 for (int i = 0; i < delay; ++i) {
                     result.push_back(regs);
-                    regs[13] = 0xff;
+                    regs[13] = 0x00;
                 }
             } else if (value <= 13) {
                 if (pos >= data_.size())
                     break;
                 auto d = data_[pos++];
                 if (value == 13) {
+                    d &= 0x0f;
                     switch (d & 0b1100) {
                     case 0b0000:
                         d = 0b1001;
@@ -210,6 +211,9 @@ class StreamInterleaver {
             }
             ++frame_count_;
         }
+        if (!regs_[13].data.empty()) {
+            regs_[13].data.back() |= 0b10000000;
+        }
     }
 
     void pack_regs() {
@@ -225,8 +229,8 @@ class StreamInterleaver {
         std::printf("Frame count: %u\n", frame_count_);
 
         // Store frame count (little-endian)
-        result.push_back(frame_count_ & 0xFF);
-        result.push_back((frame_count_ >> 8) & 0xFF);
+        // result.push_back(frame_count_ & 0xFF);
+        // result.push_back((frame_count_ >> 8) & 0xFF);
 
         pack_regs();
 

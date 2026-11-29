@@ -16,44 +16,9 @@ VARS		equ NANCY_RBUFS_ADDR + RBUFS_SIZE
 VARS_END	equ VARS + VARS_SIZE - 1
 
 ; -----------------------------------------------------------------------------
-; Init unpacker
-; In: hl -> packed dump
-; -----------------------------------------------------------------------------
-
-init		IFDEF NANCY_ENABLE_LOOP
-		ld (restart.ptr), hl
-		ret
-
-restart		ld hl, 0
-.ptr		equ $-2
-		ld a, $80: ld (play.token), a
-		ENDIF
-
-		ld de, play.frames: ldi: ldi
-		ld (play.ptr), hl
-		ld bc, VARS_END + 1: ld a, $01
-		dec c: ld (bc), a: dec c: jr nz, $-3
-
-		IFNDEF NANCY_ENABLE_LOOP
-		ret
-		ENDIF
-
-; -----------------------------------------------------------------------------
 ; Unpack and play frame
-; Out: ZF is set if there are no more frames, reset otherwise
 ; -----------------------------------------------------------------------------
-play		ld hl, 0			; 10	frames left
-.frames		equ $-2
-		ld a, l: or h			; 8
-		IFDEF NANCY_ENABLE_LOOP
-		jr z, restart			; 12/7
-		ELSE
-		ret z				; 11/5
-		ENDIF
-		dec hl				; 6
-		ld (.frames), hl		; 16
-
-		ld bc, $c0fd			; 10
+play		ld bc, $c0fd			; 10
 		ld e, $00			; 7
 		exx				; 4
 
@@ -143,13 +108,36 @@ play		ld hl, 0			; 10	frames left
 		exa				; 4	a = last register byte
 
 		or a				; 4
-		ret m				; 11/5	bit 7 set: skip envelope write
+		ret z				; 11/5	ZF: skip envelope write
 		exx				; 4
 		out (c), e: dec b		; 16	select register
 		out (c), a			; 12	write to register
-		ret				; 10
+		or a				; 4
+		ret p				; 11/5	bit 7 set: EOF
 
-PLAYER_SIZE	= $ - init
+		IFNDEF NANCY_ENABLE_LOOP
+		ld a, $c9: ld (play), a
+		ret
+		ENDIF
+
+; -----------------------------------------------------------------------------
+; Init unpacker
+; In: hl -> packed dump
+; -----------------------------------------------------------------------------
+		IFDEF NANCY_ENABLE_LOOP
+loop		ld hl, 0
+.ptr		equ $-2
+		ld a, $80: ld (play.token), a
+init		ld (play.ptr), hl
+		ld (loop.ptr), hl
+		ELSE
+init		ld (play.ptr), hl
+		ENDIF
+		ld hl, VARS_END + 1
+		dec l: ld (hl), $01: dec l: jr nz, $-3
+		ret
+
+PLAYER_SIZE	= $ - play
 
 		display NANCY_RBUFS_ADDR, "..", NANCY_RBUFS_ADDR + RBUFS_SIZE - 1, ": ring buffers (", /d, RBUFS_SIZE, "b)"
 		display VARS, "..", VARS + VARS_SIZE - 1, ": vars (", /d, VARS_SIZE, "b)"
