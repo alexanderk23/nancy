@@ -6,7 +6,7 @@ for the ZX Spectrum.
 The PSG file is split into 14 per-register streams, each compressed with LZ77
 (length/distance within a 256-byte window), then the streams are interleaved so
 the player reads one byte per register per frame. `nancy7` uses plain matches;
-`nancy7r` adds a `rep0` match (reuse the previous distance) for a smaller file at
+`--rep0` adds a `rep0` match (reuse the previous distance) for a smaller file at
 a slightly slower unpack.
 
 ## Build
@@ -14,20 +14,21 @@ a slightly slower unpack.
 Requires a C++17 compiler and [sjasmplus](https://github.com/z00m128/sjasmplus).
 
 ```
-make            # builds nancy7, nancy7r and test snapshots
+make            # builds nancy7 and test snapshots
 make clean
 ```
 
 ## Packing
 
 ```
-./nancy7  music.psg              # -> music.nancy7
-./nancy7r music.psg out.nancy7r  # explicit output name
+./nancy7 music.psg               # -> music.nancy7
+./nancy7 --rep0 music.psg        # -> music.nancy7r
+./nancy7 --rep0 music.psg out    # explicit output name
 ```
 
 Each stream has one flag bit per token in a shared flag byte
 (1 = match, 0 = literal); a match is followed by its length and `256 - distance`,
-a literal by its byte. `nancy7r` adds a second flag bit per match: 1 = distance
+a literal by its byte. `--rep0` adds a second flag bit per match: 1 = distance
 follows, 0 = reuse the previous distance.
 
 ## Playback
@@ -36,9 +37,9 @@ follows, 0 = reuse the previous distance.
 buffers live (default `$4000`, 14 × 256 bytes plus 28 bytes of vars):
 
 ```
-define NANCY_RBUFS_ADDR $6000   ; optional
+define NANCY_RBUFS_ADDR $6000
 define NANCY_ENABLE_LOOP        ; optional: restart instead of stopping
-define NANCY_ENABLE_REP0        ; optional: selects the `rep0` variant (must match the packer used)
+define NANCY_ENABLE_REP0        ; optional: selects the `rep0` variant (`nancy7 --rep0`)
 include "nancy7.asm"
 ```
 
@@ -60,8 +61,11 @@ call nancy.play
 ## Layout
 
 ```
-src/nancy7.cpp       packer (plain matches)
-src/nancy7r.cpp      packer (rep0 matches)
+src/main.cpp         command line entry point
+src/packer.hpp       shared types and declarations
+src/packer.cpp       PSG reader, match search, bit encoding
+src/nancy7.cpp       plain-match compressor
+src/nancy7r.cpp      rep0-match compressor
 z80/nancy7.asm       Z80 player
 z80/test_nancy7.asm  test harness / snapshot builder
 z80/music.psg        sample track (insert coin to your witcher by n1k-o 27.11.2026)
